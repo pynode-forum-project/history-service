@@ -1,6 +1,5 @@
 const { v4: uuidv4 } = require('uuid');
 const historyModel = require('../models/history.model');
-const viewModel = require('../models/view.model');
 
 async function addHistory(req, res) {
   try {
@@ -10,14 +9,6 @@ async function addHistory(req, res) {
     }
 
     const now = new Date();
-
-    // Always record an individual view event (counts page refreshes as views)
-    try {
-      await viewModel.createViewRecord({ viewId: uuidv4(), userId, postId, viewDate: now });
-    } catch (e) {
-      // Non-fatal: log and continue
-      console.warn('Failed to create view record:', e.message);
-    }
 
     // Maintain a single history record per user-post to track last view time
     const existing = await historyModel.findByUserPost(userId, postId);
@@ -52,19 +43,4 @@ async function listHistory(req, res) {
   }
 }
 
-async function getViewsCount(req, res) {
-  try {
-    const { postId } = req.query;
-    if (!postId) {
-      return res.status(400).json({ error: 'postId query parameter is required' });
-    }
-
-    const count = await viewModel.countViewsByPost(postId);
-    return res.status(200).json({ postId, views: count });
-  } catch (err) {
-    console.error('getViewsCount error', err);
-    return res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-module.exports = { addHistory, listHistory, getViewsCount };
+module.exports = { addHistory, listHistory };
