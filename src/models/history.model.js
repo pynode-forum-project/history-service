@@ -1,4 +1,5 @@
 const { mongoose } = require('./db');
+const { v4: uuidv4 } = require('uuid');
 
 const { Schema } = mongoose;
 
@@ -44,4 +45,44 @@ async function listRecords({ userId, postId, limit = 50, offset = 0 }) {
   return rows;
 }
 
-module.exports = { findByUserPost, createRecord, updateViewDate, listRecords };
+/**
+ * Atomically upsert or update a history record
+ * This method uses MongoDB's findOneAndUpdate with upsert to avoid race conditions
+ * @param {string} userId - User ID
+ * @param {string} postId - Post ID
+ * @param {Date} viewDate - View date
+ * @returns {Promise<{record: Object, isNew: boolean}>} - Record and whether it was newly created
+ */
+async function upsertOrUpdate(userId, postId, viewDate) {
+  const newHistoryId = uuidv4();
+  
+  // Use findOneAndUpdate with upsert for atomic operation
+  // $setOnInsert: only set these fields when inserting (creating new record)
+  // $set: always update viewDate
+  const doc = await History.findOneAndUpdate(
+    { userId, postId },
+    { 
+      $setOnInsert: { 
+        historyId: newHistoryId,
+        userId,
+        postId
+      },
+      $set: { 
+        viewDate 
+      }
+    },
+    { 
+      upsert: true, 
+      new: true,
+      runValidators: true
+    }
+  ).lean();
+  
+  // Check if this is a new record by comparing historyId
+  // If the returned historyId matches the one we generated, it's a new record
+  const isNew = doc.historyId === newHistoryId;
+  
+  return { record: doc, isNew };
+}
+
+module.exports = { findByUserPost, createRecord, updateViewDate, listRecords, upsertOrUpdate };

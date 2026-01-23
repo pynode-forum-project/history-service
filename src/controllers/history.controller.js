@@ -1,4 +1,3 @@
-const { v4: uuidv4 } = require('uuid');
 const historyModel = require('../models/history.model');
 
 async function addHistory(req, res) {
@@ -10,24 +9,31 @@ async function addHistory(req, res) {
 
     const now = new Date();
 
-    // Maintain a single history record per user-post to track last view time
-    const existing = await historyModel.findByUserPost(userId, postId);
-    if (existing) {
-      const updated = await historyModel.updateViewDate(existing.historyId, now);
-      return res.status(200).json(updated);
-    }
-
-    const record = {
-      historyId: uuidv4(),
-      userId,
-      postId,
-      viewDate: now
-    };
-
-    const created = await historyModel.createRecord(record);
-    return res.status(201).json(created);
+    // Use atomic upsert operation to avoid race conditions
+    // This ensures thread-safe creation/update of history records
+    const result = await historyModel.upsertOrUpdate(userId, postId, now);
+    
+    // Return 201 for new records, 200 for updated records
+    return res.status(result.isNew ? 201 : 200).json(result.record);
+    
   } catch (err) {
     console.error('addHistory error', err);
+    
+    // Handle MongoDB unique index conflicts (shouldn't happen with upsert, but as a safety net)
+    if (err.code === 11000 || err.name === 'MongoServerError') {
+      return res.status(409).json({ 
+        error: 'History record conflict occurred. Please retry the request.' 
+      });
+    }
+    
+    // Handle validation errors
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ 
+        error: 'Invalid input data',
+        details: err.message 
+      });
+    }
+    
     return res.status(500).json({ error: 'Internal server error' });
   }
 }
