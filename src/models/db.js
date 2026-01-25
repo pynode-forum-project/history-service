@@ -1,7 +1,11 @@
 const mongoose = require('mongoose');
 
 async function connectDB() {
-  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/forum_history_db';
+  const uri = process.env.MONGO_URI;
+  if (!uri) {
+    console.error('Environment variable MONGO_URI is not set. Aborting connection.');
+    process.exit(1);
+  }
   try {
     await mongoose.connect(uri);
     console.log('Connected to MongoDB');

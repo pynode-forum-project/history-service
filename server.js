@@ -11,6 +11,10 @@ app.use(bodyParser());
 app.use('/history', historyRoutes);
 app.use('/api/history', historyRoutes);
 
+// Health check at root so gateway or external checks can ping /health
+app.get('/health', (req, res) => {
+  res.json({ status: 'healthy', service: 'history-service', timestamp: new Date().toISOString() });
+});
 const PORT = process.env.PORT || 5003;
 
 async function start() {
