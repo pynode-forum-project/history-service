@@ -1,14 +1,14 @@
 const express = require('express');
-
 const router = express.Router();
-const { addHistory, listHistory } = require('../controllers/history.controller');
+const historyController = require('../controllers/historyController');
 
-// Health endpoint mounted under /history -> responds to /history/health
-router.get('/health', (req, res) => {
-	res.json({ status: 'healthy', service: 'history-service', path: '/history/health', timestamp: new Date().toISOString() });
-});
+// Record a view
+router.post('/', historyController.recordView);
 
-router.post('/', addHistory);
-router.get('/', listHistory);
+// Get user's history
+router.get('/:userId/history', historyController.getUserHistory);
+
+// Search user's history (Bonus)
+router.get('/:userId/history/search', historyController.searchHistory);
 
 module.exports = router;
