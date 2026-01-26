@@ -1,15 +1,15 @@
 FROM node:18-alpine
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
-# Install only production dependencies for smaller image
 COPY package*.json ./
-RUN npm ci --only=production
 
-# Copy source
-COPY . .
+RUN npm install --omit=dev
 
-ENV NODE_ENV=production
+COPY src/ ./src/
+
+RUN mkdir -p logs
+
 EXPOSE 5003
 
-CMD ["node", "server.js"]
+CMD ["npm", "start"]
