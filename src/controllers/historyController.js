@@ -63,7 +63,6 @@ exports.getUserHistory = async (req, res, next) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    // Fetch histories with pagination
     const [histories, total] = await Promise.all([
       History.find({ userId: parseInt(userId) })
         .sort({ viewDate: -1 })
