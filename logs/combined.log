@@ -6,3 +6,5 @@
 {"level":"info","message":"View recorded: user 3 viewed post p2","service":"history-service","timestamp":"2026-01-27T03:22:47.138Z"}
 {"level":"info","message":"View recorded: user 3 viewed post p2","service":"history-service","timestamp":"2026-01-27T03:22:56.360Z"}
 {"level":"info","message":"View recorded: user 3 viewed post p2","service":"history-service","timestamp":"2026-01-27T04:41:26.197Z"}
+{"level":"info","message":"View recorded: user 3 viewed post p2","service":"history-service","timestamp":"2026-01-27T16:22:28.193Z"}
+{"level":"error","message":"Error fetching post 4: network error","service":"history-service","timestamp":"2026-01-27T16:22:30.441Z"}
