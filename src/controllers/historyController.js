@@ -49,19 +49,22 @@ exports.recordView = async (req, res, next) => {
 
 /**
  * Get user's view history
+ * Users can now view other users' history as well
+ * Requires x-user-id header to ensure request is authenticated
  */
 exports.getUserHistory = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const currentUserId = parseInt(req.headers['x-user-id']);
+    
+    // Require authentication (x-user-id header must be present)
+    if (!currentUserId || isNaN(currentUserId)) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 20;
     const skip = (page - 1) * limit;
-
-    // Users can only view their own history
-    if (parseInt(userId) !== currentUserId) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
 
     const [histories, total] = await Promise.all([
       History.find({ userId: parseInt(userId) })
@@ -106,6 +109,8 @@ exports.getUserHistory = async (req, res, next) => {
 
 /**
  * Search user's history (Bonus feature)
+ * Users can now search other users' history as well
+ * Requires x-user-id header to ensure request is authenticated
  */
 exports.searchHistory = async (req, res, next) => {
   try {
@@ -113,8 +118,9 @@ exports.searchHistory = async (req, res, next) => {
     const currentUserId = parseInt(req.headers['x-user-id']);
     const { keyword, date } = req.query;
 
-    if (parseInt(userId) !== currentUserId) {
-      return res.status(403).json({ error: 'Access denied' });
+    // Require authentication (x-user-id header must be present)
+    if (!currentUserId || isNaN(currentUserId)) {
+      return res.status(401).json({ error: 'Authentication required' });
     }
 
     // Get all history for user, sorted by viewDate descending (most recent first)
