@@ -73,15 +73,15 @@ describe('historyController', () => {
   });
 
   describe('getUserHistory', () => {
-    test('returns 403 when requesting other user history', async () => {
-      const req = { params: { userId: '10' }, headers: { 'x-user-id': '11' }, query: {} };
+    test('returns 401 when x-user-id header missing', async () => {
+      const req = { params: { userId: '10' }, headers: {}, query: {} };
       const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
       const next = jest.fn();
 
       await historyController.getUserHistory(req, res, next);
 
-      expect(res.status).toHaveBeenCalledWith(403);
-      expect(res.json).toHaveBeenCalledWith({ error: 'Access denied' });
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Authentication required' });
     });
 
     test('returns published histories with post details', async () => {
@@ -119,15 +119,15 @@ describe('historyController', () => {
   });
 
   describe('searchHistory', () => {
-    test('returns 403 when requesting other user history', async () => {
-      const req = { params: { userId: '10' }, headers: { 'x-user-id': '11' }, query: {} };
+    test('returns 401 when x-user-id header missing', async () => {
+      const req = { params: { userId: '10' }, headers: {}, query: {} };
       const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
       const next = jest.fn();
 
       await historyController.searchHistory(req, res, next);
 
-      expect(res.status).toHaveBeenCalledWith(403);
-      expect(res.json).toHaveBeenCalledWith({ error: 'Access denied' });
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Authentication required' });
     });
 
     test('filters by date', async () => {

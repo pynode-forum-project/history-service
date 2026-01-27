@@ -56,6 +56,7 @@ exports.getUserHistory = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const currentUserId = parseInt(req.headers['x-user-id']);
+    // debug removed
     
     // Require authentication (x-user-id header must be present)
     if (!currentUserId || isNaN(currentUserId)) {
@@ -116,6 +117,7 @@ exports.searchHistory = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const currentUserId = parseInt(req.headers['x-user-id']);
+    // debug removed
     const { keyword, date } = req.query;
 
     // Require authentication (x-user-id header must be present)
