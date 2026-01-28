@@ -113,15 +113,31 @@ exports.searchHistory = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const currentUserId = parseInt(req.headers['x-user-id']);
-    const { keyword, date } = req.query;
+    const { keyword, date, tzOffset } = req.query;
 
     // Users can only search their own history
     if (parseInt(userId) !== currentUserId) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
+    const query = { userId: parseInt(userId) };
+    if (date) {
+      const [year, month, day] = date.split('-').map(Number);
+      if (!year || !month || !day) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+
+      const offsetMinutes = Number.isFinite(parseInt(tzOffset, 10))
+        ? parseInt(tzOffset, 10)
+        : 0;
+      const startUtcMs = Date.UTC(year, month - 1, day, 0, 0, 0) + (offsetMinutes * 60 * 1000);
+      const endUtcMs = startUtcMs + (24 * 60 * 60 * 1000);
+
+      query.viewDate = { $gte: new Date(startUtcMs), $lt: new Date(endUtcMs) };
+    }
+
     // Get all history for user, sorted by viewDate descending (most recent first)
-    const histories = await History.find({ userId: parseInt(userId) })
+    const histories = await History.find(query)
       .sort({ viewDate: -1 });
 
     // Fetch posts and filter
@@ -132,12 +148,6 @@ exports.searchHistory = async (req, res, next) => {
       
       // Only include published posts
       if (!post || post.status !== 'published') continue;
-
-      // Filter by date if specified (check viewDate)
-      if (date) {
-        const viewDate = new Date(history.viewDate).toISOString().split('T')[0];
-        if (viewDate !== date) continue;
-      }
 
       // Filter by keyword if specified (search in title and content)
       if (keyword) {
