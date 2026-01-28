@@ -10,8 +10,7 @@ This service records and serves user view history for posts. It is a small Node.
 
 ## Endpoints
 
-- `GET /health` — service health
-- `GET /history/health` — mounted health endpoint under `/history`
+- `GET /health` — service health (at service root; no `/history/health`)
 - `POST /history/` — record a view
   - Body: `{ "postId": "<postId>" }` (recommended to include `userId` or set `x-user-id` header)
   - Returns 201 for a newly recorded view or 200 when an existing recent view is updated.
@@ -19,10 +18,10 @@ This service records and serves user view history for posts. It is a small Node.
   - Query: `page` (default 1), `limit` (default 20)
   - Requires `x-user-id` header to match `:userId` for authorization.
 - `GET /users/:userId/history/search` — search a user's history (bonus)
-  - Query: `keyword` (search title/content), `date` (YYYY-MM-DD)
+  - Query: `keyword` (search title/content), `date` (YYYY-MM-DD), `tzOffset` (optional, minutes for date range)
   - Requires `x-user-id` header to match `:userId`.
 
-> Note: routes are also mounted under `/history` and `/api/history` for gateway compatibility.
+> Note: The Gateway exposes these under `/api/history` and `/api/users/:id/history` (and `/api/users/:id/history/search`).
 
 ## Data Model (MongoDB)
 
@@ -40,10 +39,10 @@ Responses return history objects with `historyId` (mapped from `_id`) and `post`
 
 ## Environment Variables
 
-- `MONGO_URI` — MongoDB connection string (required)
+- `MONGODB_URI` — MongoDB connection string (required; e.g. `mongodb://localhost:27017/history_db`)
 - `PORT` — service port (default `5003`)
 - `POST_SERVICE_URL` — URL of Post Service (default `http://localhost:5002`)
-- `LOG_LEVEL` — winston log level (optional)
+- `LOG_LEVEL` — log level (optional)
 - `NODE_ENV` — `production` or `development`
 
 ## Installation & Run
